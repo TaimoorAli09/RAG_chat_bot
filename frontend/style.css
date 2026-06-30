@@ -1,0 +1,378 @@
+/* =========================================================================
+   THEME VARIABLES & PREMIUM TYPOGRAPHY
+   ========================================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Dark Theme Palette (Default) */
+    --bg-main: #16161a;
+    --bg-sidebar: #0f0f12;
+    --bg-chatbar: #22222b;
+    --text-main: #f4f4f6;
+    --text-muted: #9aa0a6;
+    --accent-color: #3b82f6;
+    --accent-hover: #2563eb;
+    --border-color: #262631;
+    --msg-user: #3b82f6;
+    --msg-system: #22222b;
+    --transition-speed: 0.25s;
+}
+
+.light-theme {
+    /* White/Light Theme Palette */
+    --bg-main: #f8f9fa;
+    --bg-sidebar: #ffffff;
+    --bg-chatbar: #ffffff;
+    --text-main: #202124;
+    --text-muted: #5f6368;
+    --accent-color: #1a73e8;
+    --accent-hover: #1557b0;
+    --border-color: #dadce0;
+    --msg-user: #1a73e8;
+    --msg-system: #f1f3f4;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.1px;
+}
+
+body {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+/* =========================================================================
+   LEFT SIDEBAR STYLE
+   ========================================================================= */
+.left-bar-history {
+    width: 18vw;
+    min-width: 260px;
+    height: 100vh;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    transition: background-color var(--transition-speed), border-color var(--transition-speed);
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.sidebar-header h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.theme-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.theme-btn:hover {
+    background-color: var(--border-color);
+}
+
+.docs-library-section {
+    margin-bottom: 15px;
+}
+
+.history-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.sidebar-docs-list {
+    max-height: 220px;
+    overflow-y: auto;
+    background-color: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.empty-docs-msg {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 8px 0;
+}
+
+.sidebar-doc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--accent-color);
+    padding: 8px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 6px;
+    background-color: rgba(59, 130, 246, 0.04);
+    font-weight: 500;
+}
+
+.history-container {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* =========================================================================
+   MAIN CHAT CONSOLE
+   ========================================================================= */
+.main-div {
+    flex: 1;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-main);
+}
+
+.chat-header {
+    padding: 22px 40px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.chat-header h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+.badge {
+    font-size: 0.75rem;
+    background-color: var(--border-color);
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: var(--accent-color);
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.chat-window {
+    flex: 1;
+    padding: 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.message {
+    display: flex;
+    gap: 16px;
+    max-width: 80%;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.system-message { align-self: flex-start; }
+.user-message { align-self: flex-end; flex-direction: row-reverse; }
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    font-size: 1.05rem;
+}
+
+.user-message .avatar {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.message-text {
+    padding: 14px 22px;
+    border-radius: 16px;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    font-weight: 400;
+    word-break: break-word;
+}
+
+.system-message .message-text { 
+    background-color: var(--msg-system); 
+    border-top-left-radius: 4px; 
+    color: var(--text-main);
+}
+
+.user-message .message-text { 
+    background-color: var(--msg-user); 
+    color: #ffffff; 
+    border-top-right-radius: 4px; 
+    font-weight: 500;
+}
+
+/* =========================================================================
+   INPUT BAR & FLOATING PREVIEW AREA CONFIGURATION
+   ========================================================================= */
+.chat-bar-container {
+    padding: 10px 40px 24px 40px;
+}
+
+/* ChatGPT Style Floating Preview Area */
+.attachment-preview-area {
+    max-width: 850px;
+    margin: 0 auto 12px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 4px;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.preview-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--bg-chatbar);
+    border: 1px solid var(--border-color);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-weight: 500;
+}
+
+.preview-pill i {
+    color: #ef4444;
+}
+
+/* Search Box Container */
+.chat-bar {
+    max-width: 850px;
+    margin: 0 auto;
+    background-color: var(--bg-chatbar);
+    border: 1px solid var(--border-color);
+    border-radius: 24px; 
+    padding: 10px 20px;  
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+}
+
+.chat-bar:focus-within {
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 35px rgba(59, 130, 246, 0.08);
+}
+
+/* Paperclip Icon Wrapper */
+.inner-upload-btn {
+    color: var(--text-muted);
+    font-size: 1.35rem; 
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+/* 🚨 HIDDEN STANDARD INPUT BOX MECHANICS */
+.inner-upload-btn input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    display: block !important;
+}
+
+.inner-upload-btn:hover {
+    color: var(--accent-color);
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+/* INPUT TEXT AREA CONFIG */
+.chat-bar textarea {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    resize: none;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    font-weight: 400;
+    max-height: 200px;
+    padding: 8px 0;
+}
+
+.chat-bar textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+/* Rounded Circular Send Icon */
+.send-btn {
+    background-color: var(--text-main);
+    border: none;
+    color: var(--bg-sidebar);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%; 
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark-theme .send-btn {
+    background-color: #ffffff;
+    color: #121216;
+}
+
+.send-btn:hover {
+    transform: scale(1.05);
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.footer-note {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 12px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}

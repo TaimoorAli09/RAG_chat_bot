@@ -1,0 +1,25 @@
+# 🚨 Sensitive Data & Environment Credentials
+.env
+*.env
+
+# 🐍 Python Virtual Environment & Caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.htmlcov/
+
+# 🐋 Docker & Local Volumes Data
+.docker/
+data/
+uploads/
+qdrant_storage/
+rag_qdrant_storage/
+rag_pdf_uploads/
+
+# 💻 OS Specific Files
+.DS_Store
+Thumbs.db
