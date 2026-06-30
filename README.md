@@ -129,6 +129,7 @@ ollama pull qwen2.5:0.5b
 
 ## 3. Create `.env`
 
+### U can also use api key if u donot want to use local LLM
 ```env
 QDRANT_HOST=qdrant_db
 QDRANT_PORT=6333
