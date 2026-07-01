@@ -3,20 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise RAG Chat AI</title>
+    <title>Enterprise Multi-Format RAG Chat AI</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="dark-theme">
 
-    <!-- SIDEBAR -->
     <div class="left-bar-history">
         <div class="sidebar-header">
             <h3><i class="fa-solid fa-clock-rotate-left"></i> History</h3>
@@ -35,31 +32,28 @@
         </div>
     </div>
 
-    <!-- MAIN -->
     <div class="main-div">
-
         <div class="chat-header">
-            <h2>RAG BOT <span class="badge">Qwen 2.5 Coder</span></h2>
+            <h2>RAG BOT <span class="badge">Qwen 2.5 Coder Cluster</span></h2>
         </div>
 
         <div id="chat-window" class="chat-window">
             <div class="message system-message">
                 <div class="avatar"><i class="fa-solid fa-robot"></i></div>
                 <div class="message-text">
-                    Ask Anything about your documents!
+                    Ask Anything about your PDF, TXT, DOCX, or CSV documents!
                 </div>
             </div>
         </div>
 
         <div class="chat-bar-container">
-
             <div id="attachment-preview-area" class="attachment-preview-area"></div>
 
             <div class="chat-bar">
-
                 <label for="fileInput" class="inner-upload-btn">
                     <i class="fa-solid fa-paperclip"></i>
-                    <input type="file" id="fileInput" multiple accept=".pdf">
+                    <!-- accepts: PDF, CSV, TXT, DOCX --updated -->
+                    <input type="file" id="fileInput" multiple accept=".pdf,.txt,.docx,.csv">
                 </label>
 
                 <textarea id="userInput" placeholder="Ask anything..." rows="1"></textarea>
@@ -67,12 +61,10 @@
                 <button id="sendBtn" class="send-btn">
                     <i class="fa-solid fa-arrow-up"></i>
                 </button>
-
             </div>
 
-            <div class="footer-note">AI can make mistakes.</div>
+            <div class="footer-note">AI can make mistakes. Verified context tracking active.</div>
         </div>
-
     </div>
 
     <script src="script.js"></script>

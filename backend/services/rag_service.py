@@ -1,37 +1,13 @@
 import os
-import re
 import shutil
-import hashlib
+import pandas as pd
+import docx2txt
+from typing import List
 from langchain_qdrant import QdrantVectorStore as Qdrant
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_core.embeddings import Embeddings
+from langchain_core.documents import Document
 
-class SimpleHashEmbeddings(Embeddings):
-    def __init__(self, dim: int = 128):
-        self.dim = dim
-
-    def _tokenize(self, text: str):
-        return re.findall(r"\w+", text.lower())
-
-    def _embed_text(self, text: str):
-        vector = [0.0] * self.dim
-        if not text:
-            return vector
-        for token in self._tokenize(text):
-            digest = int(hashlib.md5(token.encode("utf-8")).hexdigest()[:8], 16)
-            idx = digest % self.dim
-            vector[idx] += 1.0
-        norm = sum(value * value for value in vector) ** 0.5
-        if norm:
-            vector = [value / norm for value in vector]
-        return vector
-
-    def embed_documents(self, texts):
-        return [self._embed_text(text) for text in texts]
-
-    def embed_query(self, text: str):
-        return self._embed_text(text)
 
 class RAGService:
     def __init__(self, llm, embedding_model, db_dir, upload_dir):
@@ -51,15 +27,11 @@ class RAGService:
             self.vector_db = Qdrant.from_existing_collection(
                 embedding=self.embedding_model,
                 url=self.qdrant_url,
-                collection_name=self.collection_name
+                collection_name=self.collection_name,
             )
             print("[QDRANT] Reconnected to existing collection successfully.")
         except Exception as e:
-            print(f"[QDRANT] Collection initialization delayed until upload: {e}")
             self.vector_db = None
-
-    def format_docs(self, docs):
-        return "\n\n".join([doc.page_content for doc in docs])
 
     def upload_files(self, files):
         if not os.path.exists(self.upload_dir):
@@ -71,46 +43,65 @@ class RAGService:
             with open(path, "wb") as f:
                 shutil.copyfileobj(file.file, f)
 
-            loader = PyPDFLoader(path)
-            all_docs.extend(loader.load())
+            ext = os.path.splitext(file.filename)[1].lower()
+
+            # MULTI-FORMAT STRUCTURAL EXTRACTION
+            if ext == ".pdf":
+                loader = PyPDFLoader(path)
+                for doc in loader.load():
+                    doc.metadata["file_name"] = file.filename
+                    doc.metadata["page_number"] = doc.metadata.get("page", 0)
+                    all_docs.append(doc)
+
+            elif ext == ".txt":
+                with open(path, "r", encoding="utf-8") as f_txt:
+                    text_content = f_txt.read()
+                doc = Document(
+                    page_content=text_content,
+                    metadata={"file_name": file.filename, "page_number": 0},
+                )
+                all_docs.append(doc)
+
+            elif ext == ".docx":
+                text_content = docx2txt.process(path)
+                doc = Document(
+                    page_content=text_content,
+                    metadata={"file_name": file.filename, "page_number": 0},
+                )
+                all_docs.append(doc)
+
+            elif ext == ".csv":
+                df = pd.read_csv(path)
+                for index, row in df.iterrows():
+                    row_string = " | ".join(
+                        [f"{col}: {val}" for col, val in row.items()]
+                    )
+                    doc = Document(
+                        page_content=row_string,
+                        metadata={"file_name": file.filename, "page_number": index},
+                    )
+                    all_docs.append(doc)
+
+        if not all_docs:
+            return
 
         splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
         chunks = splitter.split_documents(all_docs)
 
+        # 🚨 REAL RE-INDEXING CALL FLOW WITH NOMIC EMBEDDINGS:
+        # FastAPI passes chunks to Qdrant -> Qdrant calls your local Nomic model via tunnel ->
+        # 768-dimensional dense semantic vectors are generated and locked inside Qdrant Container.
         if self.vector_db is None:
             self.vector_db = Qdrant.from_documents(
                 documents=chunks,
                 embedding=self.embedding_model,
                 url=self.qdrant_url,
-                collection_name=self.collection_name
+                collection_name=self.collection_name,
             )
         else:
             self.vector_db.add_documents(chunks)
 
-    def _fallback_answer(self, question, docs):
-        if not docs:
-            return "No relevant context found in documents."
-        return f"[Local Fallback Mode Active]: {docs[0].page_content[:600]}..."
-
-    def ask(self, question):
-        if not self.vector_db:
-            self.load_db()
-            if not self.vector_db:
-                return "No documents uploaded yet."
-
-        docs = self.vector_db.similarity_search(question, k=3)
-        context = self.format_docs(docs)
-
-        if not self.llm:
-            return self._fallback_answer(question, docs)
-
-        prompt = f"Use ONLY the context to answer.\nContext:\n{context}\n\nQuestion:\n{question}\nAnswer:"
-        try:
-            return self.llm.invoke(prompt)
-        except Exception as exc:
-            return self._fallback_answer(question, docs)
-
     def get_documents(self):
         if not os.path.exists(self.upload_dir):
             return []
-        return [f for f in os.listdir(self.upload_dir) if f.endswith(".pdf")]
+        return [f for f in os.listdir(self.upload_dir)]
