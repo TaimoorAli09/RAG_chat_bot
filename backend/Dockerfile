@@ -1,36 +1,41 @@
 # ==========================================
-# STAGE 1: Dependency Builder Layer
+# STAGE 1: Backend Builder
 # ==========================================
-FROM python:3.11-slim AS backend-builder
+FROM python:3.13-alpine AS backend-builder
 
 WORKDIR /app
 
-# System dependencies install keen packages build karne ke liye
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache build-base gcc musl-dev linux-headers
+RUN pip install --upgrade pip setuptools wheel
 
 COPY requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
-# Requirements ko v"wheels" (binary format) me compile karke cache folder me rakh diya
-RUN pip wheel --no-cache-dir --no-deps --wheel-dir /app/wheels -r requirements.txt
 
 # ==========================================
-# STAGE 2: Final Slim Runtime Layer
+# STAGE 2: Hardened Runtime
 # ==========================================
-FROM python:3.11-slim
+FROM python:3.13-alpine
 
 WORKDIR /app
 
-# Pehli stage se pre-compiled wheels uthaye aur direct install kar diye
-COPY --from=backend-builder /app/wheels /images/wheels
-COPY requirements.txt .
-RUN pip install --no-cache-dir /images/wheels/*
+RUN apk update && apk upgrade --no-cache
+RUN adduser -D appuser
 
-# Poora backend application code copy kiya
+# Correct context binding folder allocation
+RUN mkdir -p /app/data/uploads && chown -R appuser:appuser /app/data
+
+# Explicitly copy from backend-builder stage
+COPY --from=backend-builder /wheels /wheels
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir /wheels/*
+
 COPY . .
+RUN chown -R appuser:appuser /app
 
+USER appuser
 EXPOSE 8000
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
